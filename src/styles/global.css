@@ -10,3 +10,26 @@ body {
 #root {
   min-height: 100vh;
 }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+header {
+  padding: 16px 24px;
+  border-bottom: 1px solid #ddd;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+main {
+  padding: 24px;
+}
