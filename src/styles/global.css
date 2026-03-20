@@ -33,3 +33,28 @@ nav {
 main {
   padding: 24px;
 }
+
+article {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+article img {
+  display: block;
+  width: 100px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+article h3 {
+  margin: 0 0 8px;
+}
+
+article p {
+  margin: 4px 0;
+}
