@@ -11,6 +11,16 @@ export type MovieRating = {
   kp: number | null;
 };
 
+export type MoviePremiere = {
+  country: string | null;
+  world: string | null;
+  russia: string | null;
+  digital: string | null;
+  cinema: string | null;
+  bluray: string | null;
+  dvd: string | null;
+};
+
 export type Movie = {
   id: number;
   name: string | null;
@@ -25,4 +35,5 @@ export type Movie = {
     start: number;
     end: number | null;
   }>;
+  premiere: MoviePremiere | null;
 };

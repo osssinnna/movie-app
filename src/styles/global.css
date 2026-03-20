@@ -58,3 +58,19 @@ article h3 {
 article p {
   margin: 4px 0;
 }
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li + li {
+  margin-top: 16px;
+}
+
+li a {
+  color: inherit;
+  text-decoration: none;
+  display: block;
+}
