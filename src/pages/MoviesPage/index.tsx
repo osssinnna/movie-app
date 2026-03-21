@@ -3,6 +3,7 @@ import type { Movie } from "../../types/movie";
 import { getMovies } from "../../api/movies";
 import MovieCard from "../../components/MovieCard";
 import { Link } from "react-router-dom";
+import { mapMovieToMovieCardData } from "../../utils/movieMappers";
 
 function MoviesPage() {
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -45,7 +46,7 @@ function MoviesPage() {
           {movies.map((movie) => (
             <li key={movie.id}>
               <Link to={`/movie/${movie.id}`}>
-                <MovieCard movie={movie} />
+                <MovieCard movie={mapMovieToMovieCardData(movie)} />
               </Link>
             </li>
           ))}

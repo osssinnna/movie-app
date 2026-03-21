@@ -2,9 +2,11 @@ import { useParams } from "react-router-dom";
 import type { Movie } from "../../types/movie";
 import { getMovieById } from "../../api/movies";
 import { useEffect, useState } from "react";
+import { useFavorites } from "../../hooks/useFavorites";
 
 function MovieDetailsPage() {
   const { id } = useParams();
+  const { addToFavorites, removeFromFavorites, isFavorite } = useFavorites();
 
   const [movie, setMovie] = useState<Movie | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -49,10 +51,23 @@ function MovieDetailsPage() {
   const posterUrl = movie.poster?.url || movie.poster?.previewUrl || "";
   const genres = movie.genres.map((genre) => genre.name).join(", ") || "";
   const releaseDate = movie.premiere?.world || movie.premiere?.russia || null;
+  const favorite = isFavorite(movie.id);
 
   return (
     <div>
       <h1>{title}</h1>
+      <button
+        type="button"
+        onClick={() => {
+          if (favorite) {
+            removeFromFavorites(movie.id);
+          } else {
+            addToFavorites(movie);
+          }
+        }}
+      >
+        {favorite ? "Удалить из избранного" : "Добавить в избранное"}
+      </button>
       {posterUrl ? (
         <img src={posterUrl} alt={title} width={240} />
       ) : (

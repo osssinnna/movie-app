@@ -1,27 +1,23 @@
-import type { Movie } from "../types/movie";
+import type { MovieCardData } from "../types/movieCard";
 
 type MovieCardProps = {
-  movie: Movie;
+  movie: MovieCardData;
 };
 
 function MovieCard({ movie }: MovieCardProps) {
-  const title = movie.name || movie.alternativeName || "Без названия";
-  const rating = movie.rating?.kp ?? "—";
-  const posterUrl = movie.poster?.previewUrl || movie.poster?.url || "";
-
   return (
     <article>
       <div>
-        {posterUrl ? (
-          <img src={posterUrl} alt={title} />
+        {movie.posterUrl ? (
+          <img src={movie.posterUrl} alt={movie.title} />
         ) : (
           <div>Нет постера</div>
         )}
       </div>
       <div>
-        <h3>{title}</h3>
+        <h3>{movie.title}</h3>
         <p>Год: {movie.year ?? "—"}</p>
-        <p>Рейтинг: {rating}</p>
+        <p>Рейтинг: {movie.rating ?? "—"}</p>
       </div>
     </article>
   );
