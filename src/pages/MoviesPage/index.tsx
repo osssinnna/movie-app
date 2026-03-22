@@ -19,9 +19,17 @@ function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const appliedFilters = getFiltersFromSearchParams(searchParams);
   const [filters, setFilters] = useState<MoviesFilters>(appliedFilters);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
 
   useEffect(() => {
     setFilters(appliedFilters);
+  }, [searchParams]);
+
+  useEffect(() => {
+    setMovies([]);
+    setPage(1);
+    setHasMore(true);
   }, [searchParams]);
 
   useEffect(() => {
@@ -30,8 +38,12 @@ function MoviesPage() {
         setIsLoading(true);
         setError(null);
 
-        const response = await getMovies(1, appliedFilters);
-        setMovies(response.docs);
+        const response = await getMovies(page, appliedFilters);
+        setMovies((prevMovies) =>
+          page === 1 ? response.docs : [...prevMovies, ...response.docs]
+        );
+
+        setHasMore(page < response.pages);
       } catch (err) {
         setError("Не удалось загрузить фильмы");
         console.error(err);
@@ -40,7 +52,24 @@ function MoviesPage() {
       }
     }
     loadMovies();
-  }, [searchParams]);
+  }, [page, searchParams]);
+
+  useEffect(() => {
+    function handleScroll() {
+      const scrollPosition = window.innerHeight + window.scrollY;
+      const threshold = document.body.offsetHeight - 300;
+
+      if (scrollPosition >= threshold && !isLoading && hasMore) {
+        setPage((prevPage) => prevPage + 1);
+      }
+    }
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [isLoading, hasMore]);
 
   return (
     <div>
@@ -58,13 +87,10 @@ function MoviesPage() {
         }}
       />
 
-      {isLoading && <div>Загрузка фильмов...</div>}
-
       {error && <div>{error}</div>}
 
-      {!isLoading &&
-        !error &&
-        (movies.length === 0 ? (
+      {!error &&
+        (movies.length === 0 && !isLoading ? (
           <div>Фильмы не найдены</div>
         ) : (
           <ul>
@@ -77,6 +103,9 @@ function MoviesPage() {
             ))}
           </ul>
         ))}
+
+      {isLoading && movies.length === 0 && <div>Загрузка фильмов...</div>}
+      {isLoading && movies.length > 0 && <div>Загружаем ещё фильмы...</div>}
     </div>
   );
 }
