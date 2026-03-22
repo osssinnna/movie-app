@@ -3,6 +3,7 @@ import type { Movie } from "../../types/movie";
 import { getMovieById } from "../../api/movies";
 import { useEffect, useState } from "react";
 import { useFavorites } from "../../hooks/useFavorites";
+import ConfirmModal from "../../components/ConfirmModal";
 
 function MovieDetailsPage() {
   const { id } = useParams();
@@ -11,6 +12,7 @@ function MovieDetailsPage() {
   const [movie, setMovie] = useState<Movie | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
   useEffect(() => {
     async function loadMovie() {
@@ -62,7 +64,7 @@ function MovieDetailsPage() {
           if (favorite) {
             removeFromFavorites(movie.id);
           } else {
-            addToFavorites(movie);
+            setIsConfirmModalOpen(true);
           }
         }}
       >
@@ -95,6 +97,18 @@ function MovieDetailsPage() {
           ? new Date(releaseDate).toLocaleDateString()
           : "Неизвестно"}
       </p>
+      <ConfirmModal
+        isOpen={isConfirmModalOpen}
+        title="Добавить фильм в избранное?"
+        message={`Вы уверены, что хотите добавить фильм "${title}" в избранное?`}
+        onConfirm={() => {
+          addToFavorites(movie);
+          setIsConfirmModalOpen(false);
+        }}
+        onCancel={() => {
+          setIsConfirmModalOpen(false);
+        }}
+      ></ConfirmModal>
     </div>
   );
 }
