@@ -34,8 +34,6 @@ export async function getMovies(
     queryParams.year = `${from}-${to}`;
   }
 
-  console.log("movies query params", queryParams);
-
   return apiRequest<MoviesResponse>("/v1.4/movie", {
     method: "GET",
     queryParams,

@@ -39,12 +39,9 @@ type FavoritesProviderProps = {
 };
 
 export function FavoritesProvider({ children }: FavoritesProviderProps) {
-  const [favorites, setFavorites] = useState<SavedMovie[]>([]);
-
-  useEffect(() => {
-    const storedFavorites = getFavoritesFromStorage();
-    setFavorites(storedFavorites);
-  }, []);
+  const [favorites, setFavorites] = useState<SavedMovie[]>(() =>
+    getFavoritesFromStorage()
+  );
 
   useEffect(() => {
     saveFavoritesToStorage(favorites);

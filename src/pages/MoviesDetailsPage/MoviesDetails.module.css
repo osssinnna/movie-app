@@ -1,0 +1,81 @@
+.page {
+  padding: 24px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 24px;
+  background: #fff;
+  border: 1px solid #e1e3e6;
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.posterColumn {
+  min-width: 0;
+}
+
+.poster {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.posterFallback {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 16px;
+  background: #f2f3f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  color: #6d7885;
+}
+
+.infoColumn {
+  min-width: 0;
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.actions {
+  margin-bottom: 20px;
+}
+
+.text {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.message {
+  padding: 24px;
+  color: #6d7885;
+}
+
+@media (max-width: 900px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 16px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+}

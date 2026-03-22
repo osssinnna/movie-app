@@ -1,73 +1,80 @@
-# React + TypeScript + Vite
+# Movie App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SPA-приложение для просмотра информации о фильмах с использованием React, TypeScript и API poiskkino.dev.
 
-Currently, two official plugins are available:
+## Функциональность
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- просмотр списка фильмов
+- бесконечный скролл с подгрузкой по 50 фильмов
+- фильтрация по:
+  - жанрам
+  - рейтингу
+  - году выпуска
+- синхронизация фильтров с URL query params
+- страница детальной информации о фильме
+- добавление фильмов в избранное
+- сохранение избранного после перезагрузки
+- подтверждение добавления в избранное через модальное окно
+- сравнение до двух фильмов
 
-## React Compiler
+## Технологии
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- TypeScript
+- Vite
+- React Router
+- VK UI
+- localStorage
+- CSS Modules
 
-## Expanding the ESLint configuration
+## Установка и запуск
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Установить зависимости
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2. Создать .env
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+   Создайте файл .env в корне проекта по примеру из env.default:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+   VITE_API_TOKEN=your_api_token
+   VITE_API_BASE_URL=https://api.poiskkino.dev
+
+3. Запустить проект
+
+```bash
+   npm run dev
 ```
+
+4. Сборка проекта
+
+```bash
+   npm run build
+```
+
+## Переменные окружения
+
+Используются следующие переменные:
+
+- VITE_API_TOKEN — токен доступа к API
+- VITE_API_BASE_URL — базовый URL API
+
+## Структура проекта
+
+src/
+api/
+app/
+components/
+constants/
+contexts/
+hooks/
+pages/
+styles/
+types/
+utils/
+
+## Примечание
+
+Для запуска приложения необходим валидный API-токен poiskkino.dev.

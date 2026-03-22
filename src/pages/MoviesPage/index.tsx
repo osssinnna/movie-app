@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@vkontakte/vkui";
 import type { Movie } from "../../types/movie";
 import { getMovies } from "../../api/movies";
-import MovieCard from "../../components/MovieCard";
-import { Link, useSearchParams } from "react-router-dom";
+import MovieCard from "../../components/MovieCard/MovieCard";
+import { useSearchParams } from "react-router-dom";
 import { mapMovieToMovieCardData } from "../../utils/movieMappers";
 import type { MoviesFilters } from "../../types/filters";
 import {
@@ -10,7 +11,10 @@ import {
   getFiltersFromSearchParams,
   setFiltersToSearchParams,
 } from "../../utils/queryParams";
-import FiltersPanel from "../../components/FiltersPanel";
+import FiltersPanel from "../../components/FiltersPanel/FiltersPanel";
+import ComparisonPanel from "../../components/ComparisonPanel/ComparisonPanel";
+import { useComparison } from "../../hooks/useComparison";
+import styles from "./MoviesPage.module.css";
 
 function MoviesPage() {
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -21,6 +25,15 @@ function MoviesPage() {
   const [filters, setFilters] = useState<MoviesFilters>(appliedFilters);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const [isComparisonOpen, setIsComparisonOpen] = useState(false);
+
+  const isFetchingNextPageRef = useRef(false);
+  const observerRef = useRef<HTMLDivElement | null>(null);
+  const requestedPagesRef = useRef<Set<string>>(new Set());
+
+  const filtersKey = useMemo(() => searchParams.toString(), [searchParams]);
+
+  const { toggleComparison, isInComparison, comparedMovies } = useComparison();
 
   useEffect(() => {
     setFilters(appliedFilters);
@@ -30,18 +43,36 @@ function MoviesPage() {
     setMovies([]);
     setPage(1);
     setHasMore(true);
-  }, [searchParams]);
-
+    isFetchingNextPageRef.current = false;
+    requestedPagesRef.current.clear();
+  }, [filtersKey]);
   useEffect(() => {
+    const requestKey = `${filtersKey}::${page}`;
+
+    if (requestedPagesRef.current.has(requestKey)) {
+      return;
+    }
+
+    requestedPagesRef.current.add(requestKey);
+
     async function loadMovies() {
       try {
         setIsLoading(true);
         setError(null);
 
         const response = await getMovies(page, appliedFilters);
-        setMovies((prevMovies) =>
-          page === 1 ? response.docs : [...prevMovies, ...response.docs]
-        );
+
+        setMovies((prevMovies) => {
+          const nextMovies =
+            page === 1 ? response.docs : [...prevMovies, ...response.docs];
+
+          const uniqueMovies = nextMovies.filter(
+            (movie, index, array) =>
+              array.findIndex((item) => item.id === movie.id) === index
+          );
+
+          return uniqueMovies;
+        });
 
         setHasMore(page < response.pages);
       } catch (err) {
@@ -49,63 +80,126 @@ function MoviesPage() {
         console.error(err);
       } finally {
         setIsLoading(false);
+        isFetchingNextPageRef.current = false;
       }
     }
+
     loadMovies();
-  }, [page, searchParams]);
+  }, [page, filtersKey]);
 
   useEffect(() => {
-    function handleScroll() {
-      const scrollPosition = window.innerHeight + window.scrollY;
-      const threshold = document.body.offsetHeight - 300;
+    const node = observerRef.current;
 
-      if (scrollPosition >= threshold && !isLoading && hasMore) {
-        setPage((prevPage) => prevPage + 1);
-      }
+    if (!node || isLoading || !hasMore) {
+      return;
     }
 
-    window.addEventListener("scroll", handleScroll);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const firstEntry = entries[0];
+
+        if (
+          firstEntry.isIntersecting &&
+          !isLoading &&
+          hasMore &&
+          !isFetchingNextPageRef.current
+        ) {
+          isFetchingNextPageRef.current = true;
+          setPage((prevPage) => prevPage + 1);
+        }
+      },
+      {
+        root: null,
+        rootMargin: "300px",
+        threshold: 0,
+      }
+    );
+
+    observer.observe(node);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      observer.disconnect();
     };
-  }, [isLoading, hasMore]);
+  }, [isLoading, hasMore, movies.length, filtersKey]);
+
+  useEffect(() => {
+    sessionStorage.setItem("moviesPageSearch", searchParams.toString());
+  }, [searchParams]);
 
   return (
-    <div>
-      <h1>Список всех фильмов</h1>
+    <div className={styles.page}>
+      <aside className={styles.sidebar}>
+        <FiltersPanel
+          filters={filters}
+          onChange={setFilters}
+          onApply={() => {
+            setSearchParams(setFiltersToSearchParams(filters));
+          }}
+          onReset={() => {
+            setFilters(emptyFilters);
+            setSearchParams(new URLSearchParams());
+          }}
+        />
+      </aside>
 
-      <FiltersPanel
-        filters={filters}
-        onChange={setFilters}
-        onApply={() => {
-          setSearchParams(setFiltersToSearchParams(filters));
-        }}
-        onReset={() => {
-          setFilters(emptyFilters);
-          setSearchParams(new URLSearchParams());
-        }}
-      />
+      <section className={styles.content}>
+        <div className={styles.topBar}>
+          <div>
+            <h1 className={styles.title}>Список фильмов</h1>
+            <p className={styles.subtitle}>Найдено: {movies.length}</p>
+          </div>
 
-      {error && <div>{error}</div>}
+          <Button
+            size="m"
+            mode="secondary"
+            onClick={() => setIsComparisonOpen((prev) => !prev)}
+          >
+            Сравнение ({comparedMovies.length})
+          </Button>
+        </div>
 
-      {!error &&
-        (movies.length === 0 && !isLoading ? (
-          <div>Фильмы не найдены</div>
-        ) : (
-          <ul>
-            {movies.map((movie) => (
-              <li key={movie.id}>
-                <Link to={`/movie/${movie.id}`}>
-                  <MovieCard movie={mapMovieToMovieCardData(movie)} />
-                </Link>
-              </li>
-            ))}
+        {isComparisonOpen && (
+          <div className={styles.comparisonWrapper}>
+            <ComparisonPanel />
+          </div>
+        )}
+
+        {error && <div className={styles.message}>{error}</div>}
+
+        {!error && movies.length === 0 && !isLoading && (
+          <div className={styles.message}>Фильмы не найдены</div>
+        )}
+
+        {!error && movies.length > 0 && (
+          <ul className={styles.grid}>
+            {movies.map((movie) => {
+              const movieCardData = mapMovieToMovieCardData(movie);
+              const isCompared = isInComparison(movie.id);
+
+              return (
+                <li key={movie.id} className={styles.gridItem}>
+                  <MovieCard
+                    movie={movieCardData}
+                    isCompared={isCompared}
+                    onCompare={() => toggleComparison(movieCardData)}
+                    to={`/movie/${movie.id}`}
+                  />
+                </li>
+              );
+            })}
           </ul>
-        ))}
+        )}
 
-      {isLoading && movies.length === 0 && <div>Загрузка фильмов...</div>}
-      {isLoading && movies.length > 0 && <div>Загружаем ещё фильмы...</div>}
+        {!error && hasMore && <div ref={observerRef} style={{ height: 1 }} />}
+
+        {isLoading && movies.length === 0 && (
+          <div className={styles.message}>Загрузка фильмов...</div>
+        )}
+
+        {isLoading && movies.length > 0 && (
+          <div className={styles.message}>Загружаем ещё фильмы...</div>
+        )}
+      </section>
     </div>
   );
 }
