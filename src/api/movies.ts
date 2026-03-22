@@ -1,6 +1,5 @@
-import type { MoviesFilters } from "../types/filters";
 import type { Movie } from "../types/movie";
-import { apiRequest } from "./client";
+import type { MoviesFilters } from "../types/filters";
 
 export type MoviesResponse = {
   docs: Movie[];
@@ -14,34 +13,42 @@ export async function getMovies(
   page = 1,
   filters?: MoviesFilters
 ): Promise<MoviesResponse> {
-  const queryParams: Record<string, string | number | boolean | undefined> = {
-    page,
-    limit: 50,
-  };
+  const queryParams = new URLSearchParams();
+
+  queryParams.set("page", String(page));
+  queryParams.set("limit", "50");
+
   if (filters?.genres.length) {
-    queryParams["genres.name"] = filters.genres.join(",");
+    queryParams.set("genres.name", filters.genres.join(","));
   }
 
   if (filters?.ratingFrom || filters?.ratingTo) {
     const from = filters.ratingFrom || "0";
     const to = filters.ratingTo || "10";
-    queryParams["rating.kp"] = `${from}-${to}`;
+    queryParams.set("rating.kp", `${from}-${to}`);
   }
 
   if (filters?.yearFrom || filters?.yearTo) {
     const from = filters.yearFrom || "1990";
     const to = filters.yearTo || new Date().getFullYear().toString();
-    queryParams.year = `${from}-${to}`;
+    queryParams.set("year", `${from}-${to}`);
   }
 
-  return apiRequest<MoviesResponse>("/v1.4/movie", {
-    method: "GET",
-    queryParams,
-  });
+  const response = await fetch(`/api/movies?${queryParams.toString()}`);
+
+  if (!response.ok) {
+    throw new Error(`API request failed with status ${response.status}`);
+  }
+
+  return response.json();
 }
 
 export async function getMovieById(id: string): Promise<Movie> {
-  return apiRequest<Movie>(`/v1.4/movie/${id}`, {
-    method: "GET",
-  });
+  const response = await fetch(`/api/movie/${id}`);
+
+  if (!response.ok) {
+    throw new Error(`API request failed with status ${response.status}`);
+  }
+
+  return response.json();
 }
