@@ -4,6 +4,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const { id } = req.query;
 
+    if (!id || Array.isArray(id)) {
+      return res.status(400).json({ message: "Movie id is required" });
+    }
+
     const response = await fetch(`https://api.poiskkino.dev/v1.4/movie/${id}`, {
       headers: {
         "X-API-KEY": process.env.POISKKINO_API_TOKEN || "",

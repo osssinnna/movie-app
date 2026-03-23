@@ -44,7 +44,7 @@ export async function getMovies(
 }
 
 export async function getMovieById(id: string): Promise<Movie> {
-  const response = await fetch(`/api/movie/${id}`);
+  const response = await fetch(`/api/movie?id=${id}`);
 
   if (!response.ok) {
     throw new Error(`API request failed with status ${response.status}`);
