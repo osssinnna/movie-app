@@ -2,6 +2,11 @@
 
 SPA-приложение для просмотра информации о фильмах с использованием React, TypeScript и API poiskkino.dev.
 
+## Демо
+
+- GitHub: https://github.com/osssinnna/movie-app
+- Live demo: https://movie-app-black-iota.vercel.app/
+
 ## Функциональность
 
 - просмотр списка фильмов
@@ -39,8 +44,8 @@ npm install
 
    Создайте файл .env в корне проекта по примеру из env.default:
 
-   VITE_API_TOKEN=your_api_token
-   VITE_API_BASE_URL=https://api.poiskkino.dev
+- VITE_API_TOKEN=your_api_token
+- VITE_API_BASE_URL=https://api.poiskkino.dev
 
 3. Запустить проект
 
@@ -63,17 +68,17 @@ npm install
 
 ## Структура проекта
 
-src/
-api/
-app/
-components/
-constants/
-contexts/
-hooks/
-pages/
-styles/
-types/
-utils/
+- src/
+- api/
+- app/
+- components/
+- constants/
+- contexts/
+- hooks/
+- pages/
+- styles/
+- types/
+- utils/
 
 ## Примечание
 
